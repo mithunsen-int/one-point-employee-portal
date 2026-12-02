@@ -18,3 +18,11 @@ _Append-only agent audit trail, written per `.agent/rules/auto-log.md` after eve
 **Deviations from the prompt, if any:** none.
 **Status after this session:** In Review (Green, awaiting Gate 2)
 
+### 2026-12-03 — user-management-console.T08
+**Prompted from:** prompts/tasks/user-management-console.T08.prompt.md
+**Acceptance criteria targeted:** user-management-console.AC5, AC6, AC15
+**Summary of what was generated:** Extended `src/services/users/User.ts` with every v1.1 field, validator and index: lowercased unique email and case-insensitive unique employee code (both partial on presence), format validators, constants-checked location fields, `keyResponsibilities` limits, `active` default true, and the "one Admin ever" index. `dateOfJoining` made optional; `deletedAt` kept for T18.
+**Tests:** Yes, confirmed Red before Green. 31 failing for the right reason (30 from `@generate-tests.md`, plus the `active`-default test added and confirmed failing before implementation). Now 37/37 pass; full suite 706 passed, 1 skipped; `tsc` and `eslint` clean.
+**Deviations from the prompt, if any:** (1) The `active`-default test, required by the prompt but missed in the first Red pass, was added before implementation. (2) At the Product Owner's direction, the merged v1.0 `QT22` test in `src/app/api/admin/self-register/route.test.ts`, outside T08's allowed files, was marked `it.skip` with a note instead of rewritten, because T08's index correctly flips it to 409. T16 un-skips and rewrites it.
+**Status after this session:** In Review (Green, awaiting Gate 2)
+

@@ -4,7 +4,11 @@
 user-management-console
 
 ## Status
-Plan Reviewed
+In Development
+
+*(v1.1: `T08` Merged 2026-12-03 (Test Reviewer). `T09`–`T18` Not Started.)*
+
+*(v1.1 tasks `T08`–`T18` appended 2026-12-03 in Append mode — `tasks/user-management-console.tasks.md`.)*
 
 *(Plan reviewed 2026-12-02 by Test Reviewer — Constitution Check confirmed, no open gap. `plans/user-management-console.plan.md`.)*
 

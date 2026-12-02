@@ -75,7 +75,12 @@ describe("POST /admin/self-register — AC14/QT21: concurrency guarantees exactl
 });
 
 describe("POST /admin/self-register — AC14/QT22: soft-deleted Admin does not block re-registration", () => {
-  it("allows a new self-registration after the sole Admin is soft-deleted", async () => {
+  // Skipped 2026-12-03 during user-management-console.T08, at the Product
+  // Owner's direction. This v1.0 expectation (QT22) is contradicted by amended
+  // AC15: an Admin that has ever existed blocks setup. T08's "one Admin ever"
+  // index now makes the route return 409. Not deleted: user-management-console.T16
+  // un-skips and rewrites it against QT53.
+  it.skip("allows a new self-registration after the sole Admin is soft-deleted", async () => {
     const first = await callSelfRegister({ username: "old.admin", password: "SomeP@ssw0rd" });
     await User.findByIdAndUpdate(first.json.id, { deletedAt: new Date() });
 

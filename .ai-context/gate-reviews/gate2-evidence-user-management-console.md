@@ -13,6 +13,7 @@ One running file per feature for this gate. Each task gets one appended row belo
 | user-management-console.T05 | 2026-09-18 | Test Reviewer | Merged | None | [Full report](#user-management-consolet05--full-report) |
 | user-management-console.T06 | 2026-09-19 | Test Reviewer | Merged | None | [Full report](#user-management-consolet06--full-report) |
 | user-management-console.T07 | 2026-09-20 | Test Reviewer | Merged | None (AC13 Gate 1 re-confirmed 2026-09-20) | [Full report](#user-management-consolet07--full-report) |
+| user-management-console.T08 | 2026-12-03 | Test Reviewer | **Merged** — no changes requested; dependency-scan exception signed off for T08 only; skipped `QT22` test accepted until T16 | None | [Full report](#user-management-consolet08--full-report) |
 
 ---
 
@@ -405,3 +406,88 @@ No Blocking findings. The Gate 1 re-confirmation flagged above is now resolved; 
 This review may be drafted by an AI agent, but only a named human reviewer can mark `user-management-console.T07` Merged.
 
 **Verdict:** Merged (Test Reviewer, 2026-09-20). `user-management-console.T07` is Merged — all 7 tasks in this spec are now Merged; Status returns to `In QA`. `stakeholder-panel-ui.T11`'s Manager-selector need is now unblocked, alongside `T07`–`T10`'s own `API02` needs already cleared by `internal-transfer-workflow.T12`.
+
+---
+
+## user-management-console.T08 — Full Report
+
+**Drafted:** 2026-12-03, by `@code-review.md`. **Not a merge decision.** Only a named human reviewer can mark this task Merged.
+
+**Diff reviewed:** no git history exists in this workspace, so the review covers the three files changed for T08:
+- `src/services/users/User.ts`: v1.1 fields, validators and indexes added; `dateOfJoining` made optional; the v1.0 Admin index replaced.
+- `src/services/users/User.test.ts`: rewritten in T08's Red phase. T01's `dateOfJoining`-required and soft-deleted-Admin tests are rewritten, as T08's prompt allows; the other T01 tests are kept; v1.1 schema tests added.
+- `src/app/api/admin/self-register/route.test.ts`: **one test marked `it.skip`** (the v1.0 `QT22` expectation), at the Product Owner's direction. See Findings.
+- Confirmed **not** changed:
+  - every route handler (`users/route.ts`, `users/[id]/route.ts`, `admin/self-register/route.ts`);
+  - other specs' code that still reads `deletedAt`/`dateOfJoining`;
+  - `package.json` and `package-lock.json` (2026-09-20).
+
+**Acceptance:** `user-management-console.AC5`, `AC6`, `AC15` (spec v1.1), at schema level. The route-level parts of these ACs belong to T10 and T16.
+
+### AC verification (by ID)
+
+- **`AC5`** — **Pass (schema level).**
+  - `email` is stored lowercase, under a unique index.
+  - `employeeCode` has a unique index with a case-insensitive collation.
+  - Both reject a value differing only in letter case, including one held by an inactive user and one set by an edit (`UT21`, `QT31`–`QT34`).
+  - `username` stays unique (`UT06`).
+  - Both new indexes are partial on the field being present, so records without the field don't collide. That's necessary for the change to be additive; the green full suite (706 passed) confirms it.
+- **`AC6`** — **Pass (schema level).**
+  - Formats enforced for `email`, `employeeCode` (1–20 letters, digits or hyphens), `phone` (7–15 digits, optional `+`), `name` (1–100), `roleOverview` (≤ 2,000), `keyResponsibilities` (≤ 20 items of 1–500), and `locationSetup`/`officeLocation` (checked against the backend constants module) (`QT35`–`QT41`, `QT10`).
+  - Custom validators reject an empty string where Mongoose's built-in `match` wouldn't.
+  - The required-by-role rules are handler-level from T10 and schema-level from T18, per plan steps 8 and 16. They're correctly **not** enforced here, which keeps the change additive.
+- **`AC15`** — **Pass (schema level).** The partial unique index `{ role: 1 }` where `role: "Admin"` allows at most one Admin record ever, active or inactive (`UT18`, `QT53`, `QT21` under concurrency). The route's 409 for setup comes from this index; the route itself is T16's.
+
+### Gate 2 Checklist
+
+| Item | Verdict | Justification |
+|---|---|---|
+| Each AC verified individually, by ID | Pass | See above. Each is verified at schema level, which is T08's scope. |
+| No AI-attribution in comments/commit messages | Pass | A scan of all three files found no attribution wording. The only references are task IDs (`user-management-console.T08`, `T16`, `T18`): traceability, explicitly permitted (#14). No commit exists yet. |
+| Security checklist passed | **Fail, pending sign-off** | Every item passes except the dependency scan, the same pre-existing, project-wide condition as at `application-constants-management.T03`/`T04`, whose sign-offs covered those tasks only. |
+| `architecture.md`/ADR updated if warranted | Pass (N-A) | The Users data model is described in the plan and was already changed by the v1.1 amendments. No new module, datastore or library. ADR-0003 (transactions) isn't relied on by this task. |
+| Tests written first, confirmed Red before Green, not retrofitted | Pass, with a recorded deviation | Cross-checked with `status.md`, `tasks.md` and `prompt_history.md`: 30 tests confirmed Red on 2026-12-03. The `active`-default test, required by T08's prompt but missed in that pass, was added and **confirmed Red (`Received: undefined`) before** `User.ts` was changed. 31 Red in total, now 37/37 passing. `QT21` passed before implementation: it's a still-current row guarding the index replacement, recorded as such, not as Red. |
+| `status.md` and spec Status updated same day | Pass | Spec Status `Tasks Generated` → `In Development`, T08 marked Green in `tasks.md`, T16's task line updated for the skipped test, and a `prompt_history.md` entry written. All on 2026-12-03. |
+| Readability, naming, DRY, consistency with codebase patterns | Pass | Fields and validators mirror the plan's Data Model. Format rules are named constants with one shared helper, and comments explain the additive approach, the partial indexes and why `match` isn't used. The interface marks v1.0 fields with their removal task. |
+
+### Security Checklist
+
+| Item | Verdict | Justification |
+|---|---|---|
+| No PII in logs at any level | Pass | No logging added. A scan matched only the text `user-management-console.` in comments, a false positive for `console.`. The schema stores personal fields; it never logs them. |
+| No secrets/credentials/tokens hardcoded or logged | Pass | No secrets. `passwordHash` handling is unchanged from T01/T02. |
+| New/changed endpoints have an explicit rate-limit decision | Pass (N-A) | No endpoint changed. Schema only. |
+| New dependencies vetted | Pass | No dependency added: `package.json` and the lockfile are unchanged since 2026-09-20. The new import is the project's own constants module. |
+| Auth boundaries / least-privilege checked | Pass (N-A) | No authorization logic in a schema. The HR and Admin rules are T10–T15's. |
+| Data-at-rest / in-transit matches `constitution.md` | Pass | MongoDB only. Email is normalised to lowercase. No personal data leaves the datastore through this change. |
+| No client-supplied object into a MongoDB filter unvalidated | Pass (N-A) | No query code changed. The validators added here strengthen input checking at the data layer. |
+| SAST/DAST and dependency scan run and clean, or exceptions explicitly signed off | **Fail, needs explicit sign-off** | `npm audit` (2026-12-03), unchanged: **44 advisories** (2 critical, 11 high, 31 moderate); **19 in production dependencies**, including `mongoose` (high), the library this task builds on, and `next` (critical). None introduced by this diff. No SAST/DAST tool is configured (a project-wide gap). |
+
+### Findings
+
+**Should-Fix (exception requiring the reviewer's explicit sign-off; not caused by this diff) — the dependency scan is not clean.** It's the same 44 advisories as before. This task is built directly on `mongoose`, whose high-severity advisory concerns query-filter sanitisation, which bears on `constitution.md`'s NoSQL-injection rule. T08 adds no query code, so it doesn't make that exposure worse, but it's worth weighing. The reviewer either signs off the exception for T08, or holds T08 for a dependency-upgrade change.
+
+**Note (non-blocking, recorded deviation) — one merged test outside T08's files is skipped.** T08's "one Admin ever" index correctly turns the v1.0 `QT22` setup test (expects 201 after a soft-deleted Admin) into a 409, as amended `AC15` requires. That test lives in `self-register/route.test.ts`, which T08's prompt doesn't allow it to rewrite. At the Product Owner's direction it is **marked `it.skip` with an explanatory comment**, not deleted. `user-management-console.T16`'s task line now requires it to be un-skipped and rewritten against `QT53`. The reviewer should confirm this is acceptable until T16 lands.
+
+**Note (non-blocking, recorded deviation) — the `active`-default test was added after the first Red pass,** but before implementation, and confirmed failing. Test-first holds.
+
+**Note (non-blocking) — existing databases keep the old Admin index.** Mongoose builds the new indexes, but doesn't drop the v1.0 `{ role, deletedAt }` partial index from a database that already has it. The change request resets dev data with no migration (§E), so no dev environment is affected. Any other environment would need that index dropped by hand.
+
+**Note (non-blocking) — the partial indexes are deliberate.** The plan's Data Model says "unique index" for `email`/`employeeCode`. The implementation makes both partial on the field being present, so the change stays additive. Without that, other specs' merged tests that create users without these fields would collide on a missing value. When T18 makes the fields required, the partial condition stays harmless.
+
+**Note (non-blocking) — commit message.** No commit exists yet. When committed, reference `Implements user-management-console.T08`, with no attribution suffix.
+
+### Outcome
+
+**No Blocking findings in T08's diff.** One Should-Fix needs the named reviewer's explicit sign-off: the pre-existing dependency-scan exception. There are five non-blocking Notes, including two recorded deviations (the skipped `QT22` test and the late-added `active` test), both of which the reviewer should be aware of.
+
+This review may be drafted by an AI agent, but only a named human reviewer can mark `user-management-console.T08` Merged.
+
+### Reviewer decision — 2026-12-03
+**Reviewer:** Test Reviewer. **Verdict:** **Merged** — no changes requested.
+
+**Dependency-scan exception:** the merge decision was given with the Should-Fix on the record, so it is recorded as the reviewer's sign-off of that exception **for T08 only**. T08 adds no dependency and no query code. It doesn't carry over to later tasks. The 44 `npm audit` advisories, including `mongoose` (high) and `next` (critical), remain an open project-wide item.
+
+**Recorded deviations:** the merge decision was given with both deviations on the record, so they are recorded as accepted:
+- The v1.0 `QT22` test in `src/app/api/admin/self-register/route.test.ts` stays skipped until `user-management-console.T16` un-skips and rewrites it against `QT53`.
+- The `active`-default test, added after the first Red pass but confirmed failing before implementation.
