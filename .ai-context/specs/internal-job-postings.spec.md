@@ -6,7 +6,9 @@ internal-job-postings
 
 ## Status
 
-Plan Drafted
+Plan Reviewed
+
+*(Plan reviewed 2026-12-02 by Test Reviewer — Constitution Check confirmed, no open gap. `plans/internal-job-postings.plan.md`.)*
 
 *(Plan drafted 2026-12-02 — `plans/internal-job-postings.plan.md`, Sequencing steps 1–8. Awaiting plan review.)*
 

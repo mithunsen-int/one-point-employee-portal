@@ -1,7 +1,9 @@
 # ADR-0002: Check the user's current status and role on every authenticated request
 
 ## Status
-**Proposed** — drafted 2026-12-02 with `rbac-api-security.plan.md`'s v1.1 amendment. Needs acceptance by the Architect before the task implementing `rbac-api-security.AC14` starts (constitution.md / sdd-methodology.md #13, #22).
+**Accepted** — by Test Reviewer, 2026-12-02 (recorded as the accepting Architect-role reviewer at the Product Owner's instruction).
+
+*History: Proposed 2026-12-02, drafted with `rbac-api-security.plan.md`'s v1.1 amendment; acceptance was required before the task implementing `rbac-api-security.AC14` could start (constitution.md / sdd-methodology.md #13, #22).*
 
 ## Context
 ADR-0001 chose stateless JWT bearer tokens. Its Consequences say it "does not solve token revocation before natural expiry": a token stays valid for its full lifetime (900 seconds by default, per `rbac-api-security.plan.md`) whatever happens to the user in the meantime.

@@ -5,6 +5,8 @@
 
 *(Amended in place on 2026-12-02 for the spec's v1.1 amendment (change request `user-profile-department-alignment`). v1.0 content is kept; changes are marked "Amended 2026-12-02" or "New 2026-12-02". v1.0 Sequencing steps 1–6 are already implemented and Merged (`T01`–`T08`). The new steps start at 7.)*
 
+**Plan review:** Reviewed 2026-12-02 by Test Reviewer — Constitution Check confirmed line by line, no open gap. ADR-0002 was **Accepted** separately by Test Reviewer, 2026-12-02.
+
 ## Architecture Approach
 
 - **Auth/RBAC Service** (existing module, `architecture.md`) is this plan's sole home. It implements:
@@ -15,7 +17,7 @@
 - **(New 2026-12-02) v1.1 changes, all inside the Auth/RBAC Service:**
   - **Login by email (`AC10`–`AC12`, `AC15`).** `src/app/api/auth/login/route.ts` accepts `email` + `password`. It validates `email` as a non-empty string in standard address format (the same rule as `user-management-console`'s field rules), lowercases it, and looks it up. `findUserForLogin` in `src/services/auth/userLookup.ts` takes the normalised email instead of a username. An inactive user gets the same 401 `invalid_credentials` as a wrong password (`AC11`), replacing the v1.0 `deletedAt` check.
   - **Rate limiter keyed by normalised email (`AC13`).** `src/services/auth/rateLimiter.ts` keeps its mechanism and threshold. Only the key changes, from `username` to the lowercased email, so attempts as "A@X.com" and "a@x.com" share one counter.
-  - **Per-request user check (`AC14`), per ADR-0002 (Proposed):**
+  - **Per-request user check (`AC14`), per ADR-0002 (Accepted 2026-12-02 by Test Reviewer):**
     - `authenticateRequest` in `src/services/auth/authenticate.ts` becomes `async`. After `verifyToken`, it calls a new `findUserForAuthentication(userId)` in `userLookup.ts`, which reads only `role` and `active` by `_id`.
     - It returns 401 `UNAUTHENTICATED` if the user is missing, inactive, or has a different `role` from the token.
     - `withAuthorization` awaits it. The 16 route files that call `authenticateRequest` directly (listed under Sequencing step 9) change only by adding `await`. TypeScript strict mode rejects any caller that reads `.authenticated` off an un-awaited promise, so none can be missed.
@@ -61,7 +63,7 @@
 | MongoDB sole datastore (Architectural Constraints) | ✓ | No new datastore. The per-request check reads the existing MongoDB `Users` collection; ADR-0002 rejected a denylist collection for that reason. *(Amended 2026-12-02)* |
 | No client-supplied object into a Mongoose filter unvalidated (Security Posture) | ✓ | Login looks up by `email` through a typed, single-field query on a validated, lowercased string, never a spread of the raw body. The per-request lookup uses the `userId` from a verified token, never client input. *(Amended 2026-12-02)* |
 | Secrets via env vars only (Security Posture) | ✓ | JWT signing secret is read from an environment variable, never hardcoded or logged. Unchanged. |
-| No new datastore/state lib/external integration without ADR (Architectural Constraints) | ✓ | None introduced. The one new architectural decision (the per-request check) has its own ADR, **ADR-0002 (Proposed)**. Step 9 must not start until ADR-0002 is Accepted by the Architect. This is an explicit precondition, not an open gap in this plan. *(Amended 2026-12-02)* |
+| No new datastore/state lib/external integration without ADR (Architectural Constraints) | ✓ | None introduced. The one new architectural decision (the per-request check) has its own ADR, **ADR-0002 (Accepted 2026-12-02 by Test Reviewer)**. Step 9's precondition is met. *(Amended 2026-12-02)* |
 | TanStack Query for all server-state fetching (Architectural Constraints) | N/A | No frontend component is built by this plan. Noted for whichever spec builds the login screen. |
 | No numeric latency/availability/RPO/RTO targets invented (Non-Functional Baselines) | ✓ | None stated in constitution.md, and none invented here. ADR-0002 notes the extra indexed read per request without claiming a latency figure. |
 
@@ -104,7 +106,7 @@
    - Add `await` at each direct caller, with no other behaviour change: `src/app/api/admin/self-register/route.ts`, `admin/transfer-requests/[id]`, `departments`, `users`, `users/[id]`, `job-roles`, `transfer-requests/mine`, `transfer-requests/[id]`, `[id]/audit-log`, `[id]/manager-decision`, `[id]/hr-decision`, `[id]/payroll-task`, `[id]/it-task`, `[id]/facilities-task`, `[id]/hr-final-mapping`, `[id]/withdraw`.
    - Add `UT16` and `UT17`.
    - Covers `AC1`, `AC14`.
-   - **Precondition:** ADR-0002 Accepted by the Architect.
+   - **Precondition:** ADR-0002 Accepted by the Architect. *(Met 2026-12-02: Accepted by Test Reviewer.)*
    - **Depends on** the same `user-management-console` schema task as step 7.
 10. **(New 2026-12-02) Add the v1.1 permission actions** to `permissions.ts`, per the table in Architecture Approach, keeping the obsolete actions for now. Add `UT20` and `UT21`, and update `UT04` to an HR-approval action. Covers `AC3`, `AC4`, `AC5`, `AC9`.
 11. **(New 2026-12-02) Remove the obsolete actions** from `permissions.ts`: `transfer.validateEligibilityAsHR`, `transfer.withdrawOwnPendingManager`, `transfer.finalManagerMappingAsHR`, `user.registerEmployee`, `admin.departmentRoleManagement`. **Blocked until** no route references any of them, which means the `org-structure-management` and `internal-transfer-workflow` tasks that switch their routes to the new actions are Merged. Before starting, search `src/` for each name to confirm.

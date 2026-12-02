@@ -5,6 +5,8 @@
 
 *(Amended in place on 2026-12-02 for the spec's v1.1 amendment (change request `user-profile-department-alignment`). v1.0 content is kept; changes are marked "Amended 2026-12-02" or "New 2026-12-02". v1.0 Sequencing steps 1–13 are implemented and Merged (`T01`–`T13` and the 2026-09-21 hotfix). The new steps start at 14.)*
 
+**Plan review:** Reviewed 2026-12-02 by Test Reviewer — Constitution Check confirmed line by line, no open gap. ADR-0003 was **Accepted** separately by Test Reviewer, 2026-12-02.
+
 ## Architecture Approach
 
 - **Workflow Engine Service** (existing module, `architecture.md`) is this plan's sole home. It owns the `TransferRequests` state machine end to end.
@@ -27,7 +29,7 @@
   - **Existing defect this fixes:** the `AC25` move to `Pending: Transfer` is currently decided in memory by `allParallelTasksCompleted`. If the last two tasks complete at the same moment, each sees the other as still pending, and the request never leaves `Pending: Payroll, IT, Facilities`.
   - **The fix:** each task completion is its own conditional update. It's followed by an idempotent conditional update to `Pending: Transfer`, filtered on all three tasks being `Completed`, so whichever completion lands last moves the request exactly once.
 - **(New 2026-12-02) Hold expiry.** `API02`, `API09` and `API10` read status through `receiving-manager-evaluation`'s `effectiveStatus` and filter helpers (`AC37`), never the raw `status`, so an expired hold behaves as `Pending: Receiving Manager`. `API09`'s conditional update accepts an expired On Hold request as withdrawable.
-- **(New 2026-12-02) Transactions (ADR-0003, Proposed)** are used where one operation writes more than one document:
+- **(New 2026-12-02) Transactions (ADR-0003, Accepted 2026-12-02 by Test Reviewer)** are used where one operation writes more than one document:
   - **Apply:** request created, posting's `hasApplications` set, audit entry.
   - **Sync:** user profile updated, request marked synced, audit entry.
   - **`API12`/`API13`:** run inside the caller's transaction.
@@ -95,7 +97,7 @@ All of it happens in one transaction with marking the request synced. The write 
 | MongoDB sole datastore (Architectural Constraints) | ✓ | `TransferRequests` stays in MongoDB. Transactions (ADR-0003) need a replica set, which is a deployment mode of the approved datastore. |
 | No client-supplied object into a Mongoose filter unvalidated (Security Posture) | ✓ | Every lookup (`postingId`, `employeeId`, request `id`) is a typed, single-field or id query on a validated value, never a spread of raw request content into a filter. Conditional updates build their filters from server-side constants. *(Amended 2026-12-02)* |
 | Parallel Payroll/IT/Facilities tasks are independently completable (Architectural Constraints) | ✓ | Three separate status fields, three separate endpoints (`API05`–`API07`), each updating only its own field, which implements `AC10`–`AC12` directly. *(Amended 2026-12-02: each completion is now an atomic conditional update on its own field, and `API12` cancels only tasks still `Pending`, so a completed task is never undone.)* |
-| No new datastore/state lib/external integration without ADR (Architectural Constraints) | ✓ | None introduced. The one new architectural dependency, multi-document transactions, has **ADR-0003 (Proposed)**. Steps 19, 24, 25 and 26 must not start until it is Accepted by the Architect. This is an explicit precondition, not an open gap. *(Amended 2026-12-02)* |
+| No new datastore/state lib/external integration without ADR (Architectural Constraints) | ✓ | None introduced. The one new architectural dependency, multi-document transactions, has **ADR-0003 (Accepted 2026-12-02 by Test Reviewer)**. The precondition on steps 19, 24, 25 and 26 is met. *(Amended 2026-12-02)* |
 | Codebase constants (Architectural Constraints) | ✓ | The status list comes from `transferRequestStatuses` in the backend constants module. The time zone (for the applicant panel's `tenureDays`) comes from the shared `organisationDate` helper. *(New 2026-12-02)* |
 | No numeric latency/availability/RPO/RTO targets invented (Non-Functional Baselines) | ✓ | None stated in constitution.md, and none invented here. |
 
@@ -165,7 +167,7 @@ All of it happens in one transaction with marking the request synced. The write 
     - append the audit entry.
 
     A duplicate-key error on the active-request index also becomes `not_eligible`/`active_request` (`AC26`). Rewrite `UT01`/`UT02`, and add `UT26`–`UT28`, plus `transfer-eligibility-rules.UT11`/`UT12`.
-    - **Precondition:** ADR-0003 Accepted.
+    - **Precondition:** ADR-0003 Accepted. *(Met 2026-12-02: ADR-0003 Accepted by Test Reviewer.)*
     - **Depends on** `transfer-eligibility-rules` step 2, `internal-job-postings` step 1, and `user-management-console` step 9 (transaction helper).
     - **Unblocks** `application-constants-management` step 5 (server side).
 20. **(New 2026-12-02) Final step (`API08` v1.1).** No payload (400 if any field is supplied). `Pending: Transfer` → `Completed`, with `completedAt` and the terminal fields set, and no profile change (`AC13`, `AC14`). Rewrite `UT13`.
@@ -193,17 +195,17 @@ All of it happens in one transaction with marking the request synced. The write 
     - append the audit entry (`AC28`–`AC30`).
 
     Add `UT29`–`UT32`.
-    - **Precondition:** ADR-0003 Accepted.
+    - **Precondition:** ADR-0003 Accepted. *(Met 2026-12-02: ADR-0003 Accepted by Test Reviewer.)*
     - **Depends on** `user-management-console` step 8, `org-structure-management` steps 3–4, and `rbac-api-security` step 10.
 25. **(New 2026-12-02) `cancelEmployeeRequests` (`API12`).** Using the caller's session:
     - active requests, and `Completed` requests not yet synced, move to `Cancelled – Employee Inactive`, with the terminal fields set;
     - `Pending` tasks become `Cancelled`;
     - one audit entry per request, with the deactivating user as actor (`AC31`).
 
-    Add `UT33`, `UT34`. **Precondition:** ADR-0003 Accepted. **Must be Merged before** `user-management-console` step 12.
+    Add `UT33`, `UT34`. **Precondition:** ADR-0003 Accepted *(Met 2026-12-02: ADR-0003 Accepted by Test Reviewer.)*. **Must be Merged before** `user-management-console` step 12.
 26. **(New 2026-12-02) `handOverRequests` (`API13`).** Using the caller's session:
     - `Pending: Manager` requests of the department's employees assigned to the outgoing Manager are reassigned;
     - one audit entry per affected request (including `Pending: Receiving Manager`/On Hold requests for the department's postings), with `fromUserId`/`toUserId` (`AC32`).
 
-    Add `UT35`. **Precondition:** ADR-0003 Accepted. **Depends on** `transfer-audit-trail`'s schema step. **Must be Merged before** `user-management-console` step 15.
+    Add `UT35`. **Precondition:** ADR-0003 Accepted *(Met 2026-12-02: ADR-0003 Accepted by Test Reviewer.)*. **Depends on** `transfer-audit-trail`'s schema step. **Must be Merged before** `user-management-console` step 15.
 27. **(New 2026-12-02) Clean-up.** Remove `location` and `newManagerId` from the schema, and remove `allParallelTasksCompleted` if it's no longer used. **Blocked until** step 19 has removed the server-side Location validation and `stakeholder-panel-ui`'s task replacing the old Submit form is Merged. Before starting, search `src/` for both field names to confirm.

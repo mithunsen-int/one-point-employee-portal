@@ -5,6 +5,8 @@
 
 *(Amended in place on 2026-12-02 for the spec's v1.1 amendment (change request `user-profile-department-alignment`). v1.0 content is kept; changes are marked "Amended 2026-12-02" or "New 2026-12-02". v1.0 Sequencing steps 1–10 are implemented and Merged (`T01`–`T13`). The new steps start at 11.)*
 
+**Plan review:** Reviewed 2026-12-02 by Test Reviewer — Constitution Check confirmed line by line, no open gap.
+
 ## Architecture Approach
 
 - **New frontend module, no new backend module.** `architecture.md`'s Stakeholder Panel UI module (Next.js App Router) gets its first real implementation here: a consumption layer over `rbac-api-security.API02` and `internal-transfer-workflow.API01`–`API10`. *(Amended 2026-12-02: plus `API11` (Sync).)* Per `int-standards.nextjs.md` #2/#3.1, it lives at `src/modules/stakeholder-panel-ui/`, mirroring `admin-panel-ui.plan.md`'s feature-based structure (pages, hooks, service layer).

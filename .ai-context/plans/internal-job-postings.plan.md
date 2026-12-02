@@ -3,6 +3,8 @@
 ## Derived From
 .ai-context/specs/internal-job-postings.spec.md (Status: Approved — Gate 1 by Test Reviewer, 2026-12-02)
 
+**Plan review:** Reviewed 2026-12-02 by Test Reviewer — Constitution Check confirmed line by line, no open gap.
+
 ## Architecture Approach
 
 - **Module home: Org Structure Service** (existing module, `architecture.md`), extended.

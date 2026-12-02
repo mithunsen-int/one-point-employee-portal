@@ -31,7 +31,7 @@ Use the matching `.agent/workflows/` template for each step instead of freehand 
 |---|---|---|
 | `@generate-spec.md for <feature-slug>` | Drafts a spec from a BRD entry it locates itself | Never sets Status past `Draft v1.0` |
 | `@generate-plan.md for <feature-slug>` | Drafts a plan, with a literal Constitution Check | Refuses unless the spec's Status is `Approved` |
-| `@generate-tasks.md for <feature-slug>` | Decomposes the plan's Sequencing into `<slug>.T0#` tasks + one prompt file each | Refuses if the plan's Constitution Check has an open gap |
+| `@generate-tasks.md for <feature-slug>` | Decomposes the plan's Sequencing into `<slug>.T0#` tasks + one prompt file each. If a task list already exists, appends only the plan's new steps, continuing the numbering | Refuses if the plan's Constitution Check has an open gap. Never overwrites, renumbers or resets existing tasks or prompt files |
 | `@generate-tests.md for <feature-slug>.T0<n>` | Writes failing (Red) tests for one task, before implementation | Never writes implementation code |
 | `@generate-test-cases.md for <feature-slug>` | Expands QA scenarios into `test_cases/` (separate from generate-tests) | Never writes executable test code |
 | `@code-review.md for <feature-slug>.T0<n>` | Runs the Gate 2 + Security checklist, appends evidence | Never marks a task Merged |

@@ -5,6 +5,8 @@
 
 *(Amended in place on 2026-12-02 for the spec's v1.1 amendment (change request `user-profile-department-alignment`). v1.0 content is kept; changes are marked "Amended 2026-12-02" or "New 2026-12-02". v1.0 Sequencing steps 1–7 are implemented and Merged (`T01`–`T07`). The new steps start at 8.)*
 
+**Plan review:** Reviewed 2026-12-02 by Test Reviewer — Constitution Check confirmed line by line, no open gap. ADR-0003 was **Accepted** separately by Test Reviewer, 2026-12-02.
+
 ## Architecture Approach
 
 - **User Management Service** (existing module, `architecture.md`) is this plan's sole home. It owns the `Users` collection end to end: the authoritative schema that `rbac-api-security.plan.md` and `internal-transfer-workflow.plan.md` both asserted a minimal read contract against.
@@ -22,7 +24,7 @@
     - `transfer-audit-trail`'s append (`API01`).
 
     Each is called as a function that accepts the transaction session. Each owning plan defines that function's signature.
-- **(New 2026-12-02) Atomic cross-collection operations, per ADR-0003 (Proposed).** Manager creation, move and re-role (Users + Departments), deactivation (Users + TransferRequests + AuditLogs), reactivation of a Manager, and Manager replacement (`API08`) each run inside one MongoDB transaction through a shared `runInTransaction` helper in `src/services/db/`. Any failed check aborts the whole transaction, which is how `AC30`'s "changes nothing" is guaranteed.
+- **(New 2026-12-02) Atomic cross-collection operations, per ADR-0003 (Accepted 2026-12-02 by Test Reviewer).** Manager creation, move and re-role (Users + Departments), deactivation (Users + TransferRequests + AuditLogs), reactivation of a Manager, and Manager replacement (`API08`) each run inside one MongoDB transaction through a shared `runInTransaction` helper in `src/services/db/`. Any failed check aborts the whole transaction, which is how `AC30`'s "changes nothing" is guaranteed.
 - **(New 2026-12-02) Authorization actions** from `rbac-api-security`'s v1.1 plan: `admin.userManagement` (Admin) and `user.manageNonPrivileged` (HR) gate the role-level check. The record-level rules stay in this module's route handlers, because they depend on the target user's role and the requested role, not the caller's role alone. Those rules are: HR only for Employee, Manager, Payroll, IT and Facilities, including the requested role (`AC17`); the protected Admin (`AC20`); and the guards (`AC21`–`AC22`). `rbac-api-security`'s spec explicitly leaves resource-level rules to the owning spec.
 
 ## Data Model
@@ -78,7 +80,7 @@
 | MongoDB sole datastore (Architectural Constraints) | ✓ | `Users` is an existing collection. Transactions (ADR-0003) need MongoDB to run as a replica set, which is a deployment mode of the approved datastore, not a new datastore. |
 | No client-supplied object into a Mongoose filter unvalidated (Security Posture) | ✓ | Every lookup is a typed, single-field query on a validated value (`id`, `email`, `departmentId`, `jobRoleId`). `API08`'s nested `incoming`/`outgoing` objects are validated field by field before any query, never spread into a filter. *(Amended 2026-12-02)* |
 | Secrets via env vars only (Security Posture) | N/A | No new secret is introduced by this plan. The JWT signing secret belongs to `rbac-api-security`. |
-| No new datastore/state lib/external integration without ADR (Architectural Constraints) | ✓ | None introduced. The one new architectural decision (multi-document transactions, and with them the replica-set requirement) has its own ADR, **ADR-0003 (Proposed)**. Steps 9–12 and 15 must not start until ADR-0003 is Accepted by the Architect. This is an explicit precondition, not an open gap in this plan. *(Amended 2026-12-02)* |
+| No new datastore/state lib/external integration without ADR (Architectural Constraints) | ✓ | None introduced. The one new architectural decision (multi-document transactions, and with them the replica-set requirement) has its own ADR, **ADR-0003 (Accepted 2026-12-02 by Test Reviewer)**. The precondition on steps 9–12 and 15 is met. *(Amended 2026-12-02)* |
 | Codebase constants vs. DB entities (Architectural Constraints) | ✓ | `locationSetup` and `officeLocation` are validated against the constants module (BRD-005). Departments and Job Roles are referenced by id from `org-structure-management`, never copied into constants. *(New 2026-12-02)* |
 | No numeric latency/availability/RPO/RTO targets invented (Non-Functional Baselines) | ✓ | None stated in constitution.md, and none invented here. |
 
@@ -117,7 +119,7 @@
 9. **(New 2026-12-02) Transaction support (ADR-0003).**
    - Switch `src/test-utils/mongoServer.ts` from `MongoMemoryServer` to `MongoMemoryReplSet`, keeping the whole existing suite green.
    - Add `runInTransaction(fn)` to `src/services/db/`, with tests proving that a thrown error rolls back writes to two collections.
-   - **Precondition:** ADR-0003 Accepted by the Architect.
+   - **Precondition:** ADR-0003 Accepted by the Architect. *(Met 2026-12-02: ADR-0003 Accepted by Test Reviewer.)*
 10. **(New 2026-12-02) `POST /users` (`API01`) v1.1.**
     - New payload and field rules, with role-dependent required and refused fields (`AC6`, `AC18`).
     - HR authority (`AC2`, `AC3`, `AC17`).

@@ -1,7 +1,9 @@
 # ADR-0003: Use MongoDB multi-document transactions for operations that span collections
 
 ## Status
-**Proposed** — drafted 2026-12-02 with `user-management-console.plan.md`'s v1.1 amendment. Needs acceptance by the Architect before any task that relies on it starts (sdd-methodology.md #13, #22).
+**Accepted** — by Test Reviewer, 2026-12-02 (recorded as the accepting Architect-role reviewer at the Product Owner's instruction, as for ADR-0002).
+
+*History: Proposed 2026-12-02, drafted with `user-management-console.plan.md`'s v1.1 amendment; acceptance was required before any task relying on it could start (sdd-methodology.md #13, #22).*
 
 ## Context
 Several v1.1 acceptance criteria require one operation to change documents in more than one collection, all together or not at all:

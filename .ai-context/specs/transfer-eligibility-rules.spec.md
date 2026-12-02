@@ -6,7 +6,9 @@ transfer-eligibility-rules
 
 ## Status
 
-Plan Drafted
+Plan Reviewed
+
+*(Plan reviewed 2026-12-02 by Test Reviewer — Constitution Check confirmed, no open gap. `plans/transfer-eligibility-rules.plan.md`.)*
 
 *(Plan drafted 2026-12-02 — `plans/transfer-eligibility-rules.plan.md`, Sequencing steps 1–4. Awaiting plan review.)*
 

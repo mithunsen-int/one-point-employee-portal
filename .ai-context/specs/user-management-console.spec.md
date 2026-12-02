@@ -4,7 +4,9 @@
 user-management-console
 
 ## Status
-Plan Drafted
+Plan Reviewed
+
+*(Plan reviewed 2026-12-02 by Test Reviewer — Constitution Check confirmed, no open gap. `plans/user-management-console.plan.md`.)*
 
 *(v1.1 plan amendment drafted 2026-12-02 — `plans/user-management-console.plan.md`, Sequencing steps 8–16; ADR-0003 (Proposed) drafted alongside. Awaiting plan review and ADR-0003 acceptance.)*
 

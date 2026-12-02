@@ -3,6 +3,8 @@
 ## Derived From
 .ai-context/specs/transfer-eligibility-rules.spec.md (Status: Approved — Gate 1 by Test Reviewer, 2026-12-02)
 
+**Plan review:** Reviewed 2026-12-02 by Test Reviewer — Constitution Check confirmed line by line, no open gap.
+
 ## Architecture Approach
 
 - **Module home: Workflow Engine Service** (existing module, `architecture.md`). Eligibility decides whether a transfer request may begin, so it belongs with the request state machine. Code lives in its own folder, `src/services/eligibility/`. `architecture.md`'s Workflow Engine row is updated to name it.

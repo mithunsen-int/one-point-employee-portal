@@ -5,6 +5,8 @@
 
 *(Amended in place on 2026-12-02 for the spec's v1.1 amendment (change request `user-profile-department-alignment`). v1.0 content is kept; changes are marked "Amended 2026-12-02" or "New 2026-12-02". v1.0 Sequencing steps 1–2 are already implemented and Merged as `T01`–`T02`. The new steps start at 3.)*
 
+**Plan review:** Reviewed 2026-12-02 by Test Reviewer — Constitution Check confirmed line by line, no open gap.
+
 ## Architecture Approach
 
 - **No existing or new service module applies.** This is a codebase-organization requirement, not an API-layer feature, as the spec confirms (no API Contract section).

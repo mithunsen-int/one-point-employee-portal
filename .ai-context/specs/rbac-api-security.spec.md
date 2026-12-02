@@ -6,7 +6,9 @@ rbac-api-security
 
 ## Status
 
-Plan Drafted
+Plan Reviewed
+
+*(Plan reviewed 2026-12-02 by Test Reviewer — Constitution Check confirmed, no open gap. `plans/rbac-api-security.plan.md`.)*
 
 *(v1.1 plan amendment drafted 2026-12-02 — `plans/rbac-api-security.plan.md`, Sequencing steps 7–11; ADR-0002 (Proposed) drafted alongside. Awaiting plan review and ADR-0002 acceptance.)*
 

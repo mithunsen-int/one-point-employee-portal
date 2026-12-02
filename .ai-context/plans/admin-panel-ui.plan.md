@@ -5,6 +5,8 @@
 
 *(Amended in place on 2026-12-02 for the spec's v1.1 amendment (change request `user-profile-department-alignment`). v1.0 content is kept; changes are marked "Amended 2026-12-02" or "New 2026-12-02". v1.0 Sequencing steps 1–9 are implemented and Merged (`T01`–`T10`). The new steps start at 10.)*
 
+**Plan review:** Reviewed 2026-12-02 by Test Reviewer — Constitution Check confirmed line by line, no open gap.
+
 ## Architecture Approach
 
 - **New frontend module, no new backend module.** `architecture.md`'s Admin Panel UI module (Next.js App Router) gets its first real implementation here: a pure consumption layer over the APIs of `transfer-admin-oversight`, `user-management-console` and `org-structure-management`. Per `int-standards.nextjs.md` #2/#3.1's feature-based structure, it lives at `src/modules/admin-panel-ui/`, with sub-folders for pages, hooks and a thin service layer, rather than a split by technical type (`components/`, `utils/`) at the project root.

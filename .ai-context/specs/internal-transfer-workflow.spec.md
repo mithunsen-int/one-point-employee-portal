@@ -4,7 +4,9 @@
 internal-transfer-workflow
 
 ## Status
-Plan Drafted
+Plan Reviewed
+
+*(Plan reviewed 2026-12-02 by Test Reviewer — Constitution Check confirmed, no open gap. `plans/internal-transfer-workflow.plan.md`.)*
 
 *(v1.1 plan amendment drafted 2026-12-02 — `plans/internal-transfer-workflow.plan.md`, Sequencing steps 14–27. Awaiting plan review and ADR-0003 acceptance.)*
 
@@ -241,10 +243,10 @@ In one atomic update, the employee's profile gets:
 11. internal-transfer-workflow.AC11 — Given a request with all three parallel tasks pending, when IT completes its task, then only the IT task moves to `Completed`, independent of Payroll/Facilities.
 12. internal-transfer-workflow.AC12 — Given a request with all three parallel tasks pending, when Facilities completes its task, then only the Facilities task moves to `Completed`, independent of Payroll/IT.
 13. internal-transfer-workflow.AC13 — Given a request in `Pending: Transfer`, when HR performs the final step, then status moves to `Completed`. No user profile field changes at this step; the profile is changed only by Sync (`AC28`).
-    *(Amended 2026-09-20 — see `AC25`. Previously gated directly on all three task-status fields; now gated on the `Pending: Transfer` status those fields' completion produces, per user direction during `stakeholder-panel-ui.T11`'s Gate 2 review. Needs Gate 1 reviewer re-confirmation.)*
+    *(Amended 2026-09-20 — see `AC25`. Previously gated directly on all three task-status fields; now gated on the `Pending: Transfer` status those fields' completion produces, per user direction during `stakeholder-panel-ui.T11`'s Gate 2 review. Gate 1 re-confirmed 2026-09-20 by Test Reviewer — see `gate-reviews/gate1-review-internal-transfer-workflow.md`, "Re-confirmation — AC13/AC14/AC18/AC22 amendments and new AC25". *(Stale "needs re-confirmation" label corrected 2026-12-02.)*)*
     *(Amended 2026-12-02 — v1.0: "the employee's manager is updated", via `newManagerId`. HR no longer picks a Manager; Sync derives it from the posting's department.)*
 14. internal-transfer-workflow.AC14 — Given a request not in `Pending: Transfer` (i.e., at least one parallel task not yet `Completed`), when HR attempts the final step, then the system rejects it with 409.
-    *(Amended 2026-09-20 — same change as `AC13`. Needs Gate 1 reviewer re-confirmation.)*
+    *(Amended 2026-09-20 — same change as `AC13`. Gate 1 re-confirmed 2026-09-20 by Test Reviewer — see `gate-reviews/gate1-review-internal-transfer-workflow.md`, "Re-confirmation — AC13/AC14/AC18/AC22 amendments and new AC25". *(Stale "needs re-confirmation" label corrected 2026-12-02.)*)*
 15. internal-transfer-workflow.AC15 — Given a request that reaches `Completed`, then the employee receives an in-app confirmation of the successful transfer.
 16. internal-transfer-workflow.AC16 — Given a request in `Pending: Manager`, `Pending: Receiving Manager`, On Hold or `Pending: HR`, when the requesting Employee withdraws it with a non-empty reason, then status moves to `Withdrawn`. The reason is recorded in the request's audit entry.
     *(Amended 2026-12-02. v1.0: only `Pending: Manager`, no reason.)*
@@ -255,7 +257,7 @@ In one atomic update, the employee's profile gets:
     - `Pending: Transfer` (`AC25`), which names the pending action rather than a single stakeholder but is still HR's turn to act.
 
     Once resolved, it shows its terminal status: `Rejected`, `Withdrawn`, `Completed` or `Cancelled – Employee Inactive`. A request is *active* in any `Pending: …` status or On Hold.
-    *(Amended 2026-09-20 — extended to explicitly cover `Pending: Transfer`. Needs Gate 1 reviewer re-confirmation.)*
+    *(Amended 2026-09-20 — extended to explicitly cover `Pending: Transfer`. Gate 1 re-confirmed 2026-09-20 by Test Reviewer — see `gate-reviews/gate1-review-internal-transfer-workflow.md`, "Re-confirmation — AC13/AC14/AC18/AC22 amendments and new AC25". *(Stale "needs re-confirmation" label corrected 2026-12-02.)*)*
     *(Amended 2026-12-02 — added `Pending: Receiving Manager`, On Hold and `Cancelled – Employee Inactive`, and defined "active".)*
 19. internal-transfer-workflow.AC19 — Given the requesting Employee, when they request their own request's status/history/pending stakeholders, then the system returns that data.
     - **Currently-relevant stakeholder.** Given the currently-relevant assigned stakeholder for that specific request (Manager/HR/Payroll/IT/Facilities, using the identical per-role eligibility rule already defined by `AC21`–`AC23`), the system also returns that data. **(Amended 2026-12-02)** This includes:
@@ -288,7 +290,7 @@ In one atomic update, the employee's profile gets:
     *(Amended 2026-09-21, via `HOTFIX-2026-0921-stakeholder-lost-view-after-action` — same historical-actor gap as `AC21`'s amendment above. Gate 1 re-confirmed 2026-09-21 — see `gate-reviews/gate1-review-internal-transfer-workflow.md`.)*
 24. internal-transfer-workflow.AC24 — Given an Admin, when they request `API10`, then the system rejects with 403.
 25. internal-transfer-workflow.AC25 — Given a request in `Pending: Payroll, IT, Facilities` whose Payroll, IT, and Facilities tasks all become `Completed` (regardless of completion order), then its status automatically moves to `Pending: Transfer`, signaling that HR's final step (`AC13`) is now the only remaining action.
-    *(Added 2026-09-20 — introduced at explicit user direction during `stakeholder-panel-ui.T11`'s Gate 2 review, closing a real gap: `API02`'s response had no field at all indicating individual task-completion progress, so the frontend's HR Final Mapping panel had no way to distinguish "all three tasks done, my turn" from "still waiting on Payroll/IT/Facilities" except by relying on the detail-view's own access-control side effect. This status makes that distinction a first-class, directly observable part of the request's own state. Needs Gate 1 reviewer re-confirmation.)*
+    *(Added 2026-09-20 — introduced at explicit user direction during `stakeholder-panel-ui.T11`'s Gate 2 review, closing a real gap: `API02`'s response had no field at all indicating individual task-completion progress, so the frontend's HR Final Mapping panel had no way to distinguish "all three tasks done, my turn" from "still waiting on Payroll/IT/Facilities" except by relying on the detail-view's own access-control side effect. This status makes that distinction a first-class, directly observable part of the request's own state. Gate 1 re-confirmed 2026-09-20 by Test Reviewer — see `gate-reviews/gate1-review-internal-transfer-workflow.md`, "Re-confirmation — AC13/AC14/AC18/AC22 amendments and new AC25". *(Stale "needs re-confirmation" label corrected 2026-12-02.)*)*
 26. internal-transfer-workflow.AC26 — Given an application whose `postingId` matches no posting, then the system responds 404 `posting_not_found`. Given one for a CLOSED posting, it responds 409 `posting_closed`. Given one from an Employee failing any eligibility rule, it responds 409 `not_eligible` with the reasons from `transfer-eligibility-rules.AC6`. Two simultaneous applications from one Employee create at most one request (`transfer-eligibility-rules.AC7`). *(New 2026-12-02)*
 27. internal-transfer-workflow.AC27 — Given a successful application, then in the same operation the posting's `hasApplications` becomes true, so its content is locked from then on (`internal-job-postings.AC7`). *(New 2026-12-02)*
 28. internal-transfer-workflow.AC28 — Given a `Completed` request not yet synced, whose employee is an active Employee and whose posting's department is active with a Manager and Job Role active, when HR calls Sync (`API11`), then in one atomic update the employee's profile gets:
