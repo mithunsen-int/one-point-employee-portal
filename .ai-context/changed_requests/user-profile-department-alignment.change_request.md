@@ -1,22 +1,24 @@
 # Change Request: Align Users, Departments, Login and the Transfer Workflow with the Employee Internal Transfer Journey BRD
 
 ## Status
-Proposed. Not yet scheduled against any spec's `tasks.md`. All Product Owner decisions are recorded (see **Decision Log**), and no open items remain. This file grants no gate by itself.
+**Accepted** — by Test Reviewer, 2026-12-02. Not yet scheduled against any spec's `tasks.md`. All Product Owner decisions are recorded (see **Decision Log**), and no open items remain.
+
+Acceptance confirms the scope of this change request. It is not a Gate 1 approval: each affected spec still needs its own Gate 1 re-confirmation (item 3 below).
 
 **Scope of this change request: modifications to existing BRD entries and existing specs only.** Three requirements that came out of the same decisions are **new features**. Per `sdd-methodology.md` §25 ("genuine new requirement → new BRD entry, feeds a new spec through the normal lifecycle"), they are **not** part of this change request:
 
-| New BRD entry (to author) | Feature | New spec |
+| New BRD entry (authored 2026-12-02) | Feature | New spec |
 |---|---|---|
-| BRD-009 | Internal job postings | via `@generate-spec.md for BRD-009` |
-| BRD-010 | Receiving Manager evaluation (scorecard, DEFER / On Hold) | via `@generate-spec.md for BRD-010` |
-| BRD-011 | Transfer eligibility rules (one active request, cooling-off, same-target block, eligibility panel) | via `@generate-spec.md for BRD-011` |
+| BRD-009 | Internal job postings | `specs/internal-job-postings.spec.md` (Draft v1.0) |
+| BRD-010 | Receiving Manager evaluation (scorecard, DEFER / On Hold) | `specs/receiving-manager-evaluation.spec.md` (Draft v1.0) |
+| BRD-011 | Transfer eligibility rules (one active request, cooling-off, same-target block, eligibility panel) | `specs/transfer-eligibility-rules.spec.md` (Draft v1.0) |
 
 Their decided content has been written into `BRD.md` as BRD-009 to BRD-011 (2026-12-02), and the appendix that held it has been removed.
 
 Before anything in this change request is built:
-1. The Product Owner accepts it.
+1. ~~The Product Owner accepts it.~~ Accepted by Test Reviewer, 2026-12-02.
 2. ~~BRD-001 through BRD-008 are amended as listed in **BRD Impact**.~~ Done 2026-12-02. BRD-009 to BRD-011 were added the same day.
-3. Each affected spec passes Gate 1 again.
+3. Each affected spec passes Gate 1 again. *(Pending. All nine affected specs are amended to v1.1, In Peer Review, as of 2026-12-02.)*
 
 Parts of section C depend on the new BRD-009/010/011 specs being Approved first (see **Proposed Sequencing**).
 
@@ -58,7 +60,7 @@ Each user record holds:
 | `roleStartDate` | New. Drives tenure (see A7). |
 | Active status | Replaces `deletedAt`. See A5. |
 | `locationSetup` | New. Onsite, Hybrid or Remote (constants, see D). |
-| `officeLocation` | New. Free text. |
+| `officeLocation` | New. Dropdown: one value from the office-location constant list (D). Changed 2026-12-02 from free text. |
 | `roleOverview` | New. Optional. |
 | `keyResponsibilities` | New. Optional list. |
 
@@ -66,7 +68,8 @@ Each user record holds:
 - **Email:** standard address format, unique regardless of case, stored in lowercase.
 - **Employee code:** 1–20 letters, digits or hyphens, unique regardless of case.
 - **Phone:** 7–15 digits with an optional leading `+`.
-- **Name and office location:** 1–100 characters each.
+- **Name:** 1–100 characters.
+- **Office location:** one value from the office-location constant list (D).
 - **Job title:** must reference an existing, active Job Role. Its length follows Job Role's own `title` rules.
 - **Role overview:** up to 2,000 characters.
 - **Key responsibilities:** up to 20 items, each up to 500 characters.
@@ -219,7 +222,6 @@ Additional rules:
   - current manager ← that department's Manager (automatic)
   - `locationSetup`, `officeLocation`, `roleOverview`, `keyResponsibilities` ← the posting's values
   - `roleStartDate` ← the request's **Effective Date**
-  - `qualifications` is **not** copied.
 - **Recording.** The request is marked synced, and the action is written to its audit history.
 
 #### C6. Deactivating an Employee with a request in flight (src BRD-013 / Q-014, Q-033)
@@ -250,7 +252,7 @@ Additional rules:
   - `locationSetup` values (Onsite, Hybrid, Remote)
   - the new transfer statuses
   - the organisation time zone **Asia/Kolkata (IST)**
-- **Remove** the placeholder `location` list from `src/services/constants/referenceValues.ts` (and its frontend counterpart). Transfer requests no longer pick a location (C1). This also closes BRD-005's open item on Location.
+- **Keep and rename** the placeholder `location` list in `src/services/constants/referenceValues.ts` (and its frontend counterpart) as the **office-location** list, used as the office-location dropdown for users and postings. Transfer requests no longer pick a location (C1). The values stay the labelled placeholders "Location A" to "Location H" until the Product Owner supplies real office names; replacing them is a constants-only change. *(Changed 2026-12-02 from "remove", decision log item 15.)*
 - **Day-based rules.** Timestamps are stored in UTC, and every day-based rule is evaluated in IST **(local decision)**.
 - **Constants for the new features.** The numeric values the new features need (14-day hold and 3-deferral limit from BRD-010; 90-day tenure and 5-day cooling-off from BRD-011) also live in these modules. Their meaning is owned by those new specs.
 
@@ -336,7 +338,7 @@ BRD-009, BRD-010 and BRD-011, now in `BRD.md`.
 | — | Login identifier | Email; reopens `rbac-api-security` (A6) |
 | — | Admin model | Exactly one Admin, protected (A8) |
 | — | Department–Manager relation | One Manager per department, from source BRD-002 (B) |
-| — | Location fields | `officeLocation` free text + `locationSetup` enum (A1) |
+| — | Location fields | `officeLocation` free text + `locationSetup` enum (A1). Superseded by item 15: office location is now a dropdown |
 | — | Posting-aligned profile fields | `roleOverview` and `keyResponsibilities` kept (A1) |
 | — | Department link | Required for Employees (A3) |
 | — | Department scope | Name + code + manager + active status; Admin and HR manage; deactivate, not delete; no cost center (B) |
@@ -366,6 +368,19 @@ BRD-009, BRD-010 and BRD-011, now in `BRD.md`.
 | 11 | Job Role delete | Becomes deactivate, like departments; still Admin-only (B2) |
 | 12 | Reviewer view of the applicant | Profile + computed tenure for current Manager, hiring manager and HR (C8) |
 | 13 | Rules added during drafting | Confirmed: `username` unique and `passwordHash` never returned (A2); same-department two-step and first-action-wins (C2); tenure checked when applying, not at HR (C2, BRD-011) |
+| 14 | BRD-009: qualifications field | Dropped; postings have no qualifications field |
+| 15 | BRD-009: posting fields required; dropdowns | All posting fields required. Office location becomes a dropdown from the constant list for postings **and** users (A1, A2, D); values stay placeholders for now |
+| 16 | BRD-009: posting visibility for other roles | Managers see postings they hire for, and postings whose requests they reviewed as current Manager (ACTIVE or CLOSED, read-only). Payroll, IT and Facilities have no access |
+| 17 | BRD-009: CLOSED postings | Final: no reopen, no edits |
+| 18 | Incoming Manager on replacement | An existing user promoted, a new account created in the same operation, or another department's Manager (only if that department is empty) |
+| 19 | Reactivation | Users, departments and Job Roles can all be reactivated within each role's usual rights. Departments come back without a Manager; users must pass today's rules again; cancelled requests are not restored |
+| 20 | Which spec owns Manager replacement | `user-management-console`, so that `org-structure-management` only reads a department's Manager and the two specs don't depend on each other's approval at Gate 1 |
+| 21 | BRD-010: scorecard text fields | Strengths, skill gaps, general comments up to 2,000 characters; handover risk = optional Low/Medium/High level plus optional note |
+| 22 | BRD-010: ratings and average | Whole numbers 1–5; average to 1 decimal, rounded half up |
+| 23 | BRD-010: hold expiry day | 00:00 IST on deferral date + 14 calendar days |
+| 24 | BRD-010: early lift | Reason required (1–2,000 characters); deferral still counts |
+| 25 | BRD-010: editing a scorecard | Final on submit; a new scorecard after each hold, all kept in history |
+| 26 | Sync when the target has changed since completion | Refused with a clear 409 (department inactive / no Manager / Job Role inactive / no longer an Employee) until HR fixes it; stays available until it succeeds once |
 
 ## Proposed Sequencing (after acceptance)
 1. ~~**BRD first.**~~ Done 2026-12-02: BRD-009 to BRD-011 authored, and BRD-001 to BRD-008 amended.

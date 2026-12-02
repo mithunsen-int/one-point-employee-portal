@@ -56,9 +56,15 @@ _Amended 2026-12-02: BRD-001 to BRD-008 amended and BRD-009 to BRD-011 added, pe
   - In one atomic update, Sync sets:
     - the employee's department and Job Role (from the posting),
     - current manager (that department's Manager),
-    - location setup, office location, role overview and key responsibilities (from the posting; qualifications are not copied),
+    - location setup, office location, role overview and key responsibilities (from the posting),
     - role start date = the request's Effective Date.
   - Sync is unavailable if the employee is inactive or the request was cancelled. It is audit-logged.
+  - **Refused until fixed** *(decided 2026-12-02, during spec amendment)*. Sync is refused, changing nothing, if any of these applies:
+    - the posting's department is inactive or has no Manager;
+    - its Job Role is inactive;
+    - the person is no longer an Employee.
+
+    HR fixes the cause first. Sync stays available until it succeeds once.
 - **Same-department transfers.** The same Manager performs the current-Manager step and then the Receiving Manager step, as two separate steps.
 - **Concurrent actions.** The first action wins; a later conflicting action is refused and the latest status is returned.
 - **Manager replacement handover.** When a department's Manager is replaced (BRD-004), every active request waiting on the outgoing Manager for that department moves to the new Manager in the same operation, with an audit entry for each. This covers requests where the outgoing Manager is the current Manager, and requests where they are the hiring manager.
@@ -127,13 +133,14 @@ _Amended 2026-12-02: BRD-001 to BRD-008 amended and BRD-009 to BRD-011 added, pe
   - current manager (system-set: the department's Manager)
   - hire date, role start date
   - active status
-  - location setup (Onsite/Hybrid/Remote), office location
+  - location setup (Onsite/Hybrid/Remote), office location (both dropdowns)
   - role overview, key responsibilities
 - **Field formats:**
   - Email: standard format, unique regardless of case, stored in lowercase.
   - Employee code: 1–20 letters, digits or hyphens, unique regardless of case.
   - Phone: 7–15 digits with an optional leading `+`.
-  - Name and office location: 1–100 characters each.
+  - Name: 1–100 characters.
+  - Office location: one value from the office-location constant list (BRD-005). This changed on 2026-12-02 from free text, so users and postings use the same list.
   - Role overview: up to 2,000 characters.
   - Key responsibilities: up to 20 items, each up to 500 characters.
   - `username`: string, required, unique.
@@ -146,6 +153,9 @@ _Amended 2026-12-02: BRD-001 to BRD-008 amended and BRD-009 to BRD-011 added, pe
   - **Optional for everyone:** role overview, key responsibilities.
 - **HR authority.** HR may create, view, edit, deactivate and change the role of Employee, Manager, Payroll, IT and Facilities accounts. A role change by HR may only target those five roles. Only Admin manages HR accounts and the Admin account, including an HR user's own account. HR works on the Admin Panel's User screen (BRD-008).
 - **Deactivation.** Users are never hard-deleted. Deactivation sets them Inactive. An inactive user can't log in or act (BRD-007), and doesn't appear in active lists or selectors. Their history is kept.
+- **Reactivation (decided 2026-12-02, during spec amendment).** Admin and HR, within their usual rights, may reactivate an inactive user.
+  - The user must pass today's rules again. For example, an Employee needs an active department that has a Manager, and a Manager needs an active department without one.
+  - Requests that were cancelled when the user was deactivated are not restored.
 - **Single, protected Admin.** Exactly one Admin exists.
   - The Admin can't be deactivated, deleted or have their role changed.
   - Nobody can be promoted to Admin.
@@ -181,6 +191,7 @@ _Amended 2026-12-02: BRD-001 to BRD-008 amended and BRD-009 to BRD-011 added, pe
   - **Code:** required, 1–20 letters, digits or hyphens, unique regardless of case.
 - **Who manages them.** Admin **and HR** create, edit and deactivate departments.
 - **Deactivate, don't delete.** Deactivated departments stay on existing records and drop out of selection lists.
+- **Reactivation (decided 2026-12-02, during spec amendment).** Admin and HR may reactivate a department. It comes back without a Manager.
 - **Department first, then its Manager.**
   - A department is created without a Manager. A department has **at most one** Manager.
   - A Manager is created into an active department that has no Manager. A Manager always belongs to **exactly one** active department.
@@ -189,6 +200,10 @@ _Amended 2026-12-02: BRD-001 to BRD-008 amended and BRD-009 to BRD-011 added, pe
 - **Deactivation refused while in use.** A department can't be deactivated while it has active Employees, a Manager, active transfer requests referencing it, or ACTIVE postings (BRD-009). There is no reassignment tooling: people are moved through the normal edit screens.
 - **A Manager leaving without a replacement.** A Manager may be deactivated, or have their role changed, directly only when their department has no active Employees, no ACTIVE postings and no active requests waiting on them. The department is then left without a Manager.
 - **Replacing a department's Manager is one operation:**
+  - the incoming Manager is one of these *(decided 2026-12-02, during spec amendment)*:
+    - an existing active user promoted to Manager (an Employee with an active request can't be promoted),
+    - a new account created in the same operation, or
+    - another department's Manager, allowed only if that department is empty under the rule above;
   - the outgoing Manager is moved to another Manager-less department, given another role (with that role's required fields), or deactivated;
   - the department's active Employees get the new Manager as current manager;
   - the department's postings get the new hiring manager, even when locked;
@@ -198,7 +213,8 @@ _Amended 2026-12-02: BRD-001 to BRD-008 amended and BRD-009 to BRD-011 added, pe
 - **Active status added.** Delete becomes deactivate.
 - **Deactivated Job Roles** stay on existing users, postings and requests, but can't be picked for new ones.
 - **Refusal rule.** Deactivation is refused while an ACTIVE posting uses the Job Role.
-- **Who manages them.** Still Admin only.
+- **Reactivation (decided 2026-12-02, during spec amendment).** Admin may reactivate a Job Role.
+- **Who manages them.** Still Admin only. HR can read the Job Role list, because it needs it for user and posting forms.
 - **Used as job title.** A Job Role is the job title of both user profiles (BRD-003) and postings (BRD-009).
 
 #### Still open
@@ -227,7 +243,7 @@ These constants are considered application-level configuration, meaning:
 - Updates follow the standard development lifecycle: code change plus redeployment. No runtime or admin-accessible update path exists for these values.
 - This is also referenced as a Maintainability NFR: "Config-driven dropdowns" (§7) and appears as a Core Module: "Configuration Management (JSON-driven dropdowns)" (§6.1) — the SOW's own wording there ("JSON config file") is superseded by this entry's Business Need, which specifies per-layer JavaScript modules instead (see Notes).
   **Open at BRD stage:**
-- ~~The SOW does not enumerate which fields count as reference values under this rule. The Employee request form includes a "New Location" field (§3.1.B.1); since Location isn't named as an exception alongside Departments and Roles, it's implied to be one of these application-level constants, but this should be confirmed rather than assumed before spec drafting — Location management isn't otherwise described anywhere (no "Location Management" admin section exists, unlike Departments and Roles).~~ **Resolved 2026-12-02:** the request's "New Location" field is removed (BRD-001 amendment), so there is no Location constant. Office location is free text on users and postings.
+- ~~The SOW does not enumerate which fields count as reference values under this rule. The Employee request form includes a "New Location" field (§3.1.B.1); since Location isn't named as an exception alongside Departments and Roles, it's implied to be one of these application-level constants, but this should be confirmed rather than assumed before spec drafting — Location management isn't otherwise described anywhere (no "Location Management" admin section exists, unlike Departments and Roles).~~ **Resolved 2026-12-02:** the request's "New Location" field is removed (BRD-001 amendment). The existing location list becomes the **office-location** constant list, used as a dropdown for the office location of users (BRD-003) and postings (BRD-009). Its values are still placeholders (see the amendment below).
 - Whether the frontend and backend modules are two independently maintained, single-source files (each authoritative for its own layer) or are meant to be generated/shared from one common definition is not specified by the Business Need text — read here as the former (one dedicated module per layer) unless confirmed otherwise before spec drafting.
   **Notes:** This entry supersedes the SOW's literal "JSON config file" instruction (§5) with the Business Need's more specific architectural direction — codebase-defined JavaScript modules per layer, not a runtime-read file and not an admin-editable screen. Related to BRD-004 by contrast — the SOW explicitly treats Departments and Roles as the exception to this rule, so the two entries should be read together at spec time to avoid the two reference-data-management approaches being conflated.
 
@@ -236,10 +252,12 @@ These constants are considered application-level configuration, meaning:
   - location setup values: Onsite, Hybrid, Remote
   - the full transfer status list (BRD-002 amendment)
   - the organisation time zone, **Asia/Kolkata (IST)**
-  - the On Hold length (14 days) and deferral limit (3), from BRD-010
+  - the On Hold length (14 days), deferral limit (3) and handover risk levels (Low, Medium, High), from BRD-010
   - the tenure minimum (90 days) and cooling-off period (5 days), from BRD-011
 - **Time zone rule.** Timestamps are stored in UTC, and every day-based rule is evaluated in IST.
-- **Remove** the placeholder Location list.
+- **Office-location list.** Keep the existing location list, renamed as the office-location list, as the dropdown values for office location on users and postings.
+  - Its values stay the labelled placeholders "Location A" to "Location H" until the Product Owner supplies real office names.
+  - Replacing them is a constants change only. It needs no BRD or spec change, because rules refer to "a value from the list", not to specific values.
 - There is no Admin settings screen for any of these values. Changing one follows the standard development lifecycle, per this entry.
 
 ---
@@ -354,18 +372,27 @@ Audit scope stays transfer-request events only. The open question on wider scope
   - title: a reference to an active Job Role (BRD-004)
   - department: must be active and have a Manager
   - hiring manager: always that department's Manager, set automatically
-  - location setup (Onsite/Hybrid/Remote) and office location, in BRD-003's formats
+  - location setup (Onsite/Hybrid/Remote, dropdown)
+  - office location (dropdown from the office-location constant list, BRD-005)
   - role overview and key responsibilities, in BRD-003's formats
-  - qualifications
   - status ACTIVE/CLOSED
+  - **All of these are required.** *(Decided 2026-12-02, spec-drafting gap 2.)*
+  - There is **no qualifications field**. *(Decided 2026-12-02, spec-drafting gap 1.)*
 - **Locked after the first application.** All content fields become permanently read-only once the first application is submitted, and only closing is still possible. The exception is the hiring manager, which follows a department Manager replacement (BRD-004).
 - **Closing** blocks new applications; existing applications continue.
+- **Closing is final.** A CLOSED posting can't be reopened or edited, even if it has no applications. To advertise the role again, create a new posting. *(Decided 2026-12-02, spec-drafting gap 4.)*
 - **History.** Only creation (who/when) and closure (who/when) are kept.
-- **Visibility.** Employees see ACTIVE postings, both cross-department and in their own department. Admin and HR see all postings.
+- **Visibility.** *(Manager, Payroll, IT and Facilities rules decided 2026-12-02, spec-drafting gap 3.)*
+  - **Employees** see ACTIVE postings, both cross-department and in their own department.
+  - **Admin and HR** see all postings.
+  - **Managers** see, read-only and whether ACTIVE or CLOSED:
+    - every posting where they are the hiring manager, and
+    - every posting referenced by a transfer request where they are or were the assigned current Manager.
+  - **Payroll, IT and Facilities** have no access to postings. They see a posting's details only inside a transfer request they work on.
 - **Constraints.** A department with ACTIVE postings can't be deactivated. A Job Role used by an ACTIVE posting can't be deactivated (BRD-004).
 - **Not adopted:** application deadlines, vacancy limits, headcount quotas.
   **Open at BRD stage:** None
-  **Notes:** Qualifications are shown on the posting but never copied to a profile by Sync (BRD-001). Depends on BRD-004 (departments, Job Roles), BRD-003 (formats) and BRD-007 (permissions). Feeds BRD-001, BRD-010 and BRD-011.
+  **Notes:** The four gaps found when first running `generate-spec` for this entry were resolved by the Product Owner on 2026-12-02 and are marked above. Depends on BRD-004 (departments, Job Roles), BRD-003 (formats) and BRD-007 (permissions). Feeds BRD-001, BRD-010 and BRD-011.
 
 ---
 
@@ -382,11 +409,19 @@ Audit scope stays transfer-request events only. The open question on wider scope
   - a separate, required overall rating (1–5)
   - strengths (required)
   - skill gaps, handover risk and general comments
+  - **Formats** *(decided 2026-12-02, spec-drafting gaps 1–2)*:
+    - All five ratings are whole numbers from 1 to 5.
+    - The average of the four is shown to one decimal place, rounded half up (e.g. 3, 4, 4, 4 → 3.8).
+    - Strengths, skill gaps and general comments are free text, up to 2,000 characters each.
+    - Handover risk is an optional level (Low / Medium / High, a code constant per BRD-005), plus an optional note of up to 2,000 characters.
 - **Recommendation:** STRONG_APPROVE, APPROVE_WITH_PLAN, DEFER or DO_NOT_RECOMMEND. For APPROVE_WITH_PLAN, skill gaps and general comments are both required.
+- **Final on submit** *(decided 2026-12-02, spec-drafting gap 5)*. A submitted scorecard can't be edited or withdrawn. After a hold ends, the hiring manager submits a new scorecard, and every scorecard is kept in history.
 - **Outcomes:**
   - STRONG_APPROVE or APPROVE_WITH_PLAN → `Pending: HR`.
   - DO_NOT_RECOMMEND → `Rejected`. Final, and counts as a cooling-off exit (BRD-011).
   - DEFER → On Hold for **14 days**. The request returns to `Pending: Receiving Manager` when the hold expires (counted in IST), or earlier if the hiring manager lifts it. Earlier evaluations are kept in history.
+    - **Expiry** *(decided 2026-12-02, gap 3)*: at 00:00 IST on the calendar day 14 days after the deferral date. Deferred on 2 Dec at any time → back on 16 Dec from 00:00 IST.
+    - **Early lift** *(decided 2026-12-02, gap 4)*: requires a reason of 1–2,000 characters, kept with the lift and in its audit entry. The deferral still counts toward the limit.
 - **Deferral limit:** at most **3** per request. After that, DEFER is unavailable. If the hiring manager is replaced, the count carries over.
 - **Constants.** 14 days and 3 deferrals are code constants (BRD-005); there is no settings screen.
 - **Visibility:** the applicant sees the four ratings, the average, the overall rating and the recommendation, but no text fields. Everyone else with access to the request sees the full scorecard.
@@ -395,7 +430,7 @@ Audit scope stays transfer-request events only. The open question on wider scope
 - **Audit.** Evaluations, deferrals and early lifts are audit-logged (BRD-006).
 - **Not adopted:** overdue or SLA indicators (BRD-001's "no SLA" rule stands). Interviews happen outside the system.
   **Open at BRD stage:** None
-  **Notes:** How the 14-day expiry is applied (when the request is next read, or by a scheduled job) is a plan-stage design decision. This project has no scheduled background jobs today. Whichever is chosen, every role must see the request back in evaluation from the expiry day. Depends on BRD-009 and BRD-001.
+  **Notes:** How the 14-day expiry is applied (when the request is next read, or by a scheduled job) is a plan-stage design decision. This project has no scheduled background jobs today. Whichever is chosen, every role must see the request back in evaluation from the expiry day. The five gaps found when first running `generate-spec` for this entry were resolved by the Product Owner on 2026-12-02 and are marked above. Depends on BRD-009 and BRD-001.
 
 ---
 
