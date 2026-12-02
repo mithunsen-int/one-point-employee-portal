@@ -6,7 +6,11 @@ application-constants-management
 
 ## Status
 
-Plan Reviewed
+In Development
+
+*(v1.1: `T03` and `T04` Merged 2026-12-03 (Gate 2, Test Reviewer); `AC1`–`AC7` met on both layers. `T05` (`AC8`) Not Started, blocked until the `internal-transfer-workflow` step-19 and `stakeholder-panel-ui` step-13 tasks are Merged.)*
+
+*(v1.1 tasks `T03`–`T05` appended 2026-12-02 in Append mode — `tasks/application-constants-management.tasks.md`.)*
 
 *(Plan reviewed 2026-12-02 by Test Reviewer — Constitution Check confirmed, no open gap. `plans/application-constants-management.plan.md`.)*
 

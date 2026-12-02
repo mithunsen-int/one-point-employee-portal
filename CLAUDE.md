@@ -33,7 +33,7 @@ Use the matching `.agent/workflows/` template for each step instead of freehand 
 | `@generate-plan.md for <feature-slug>` | Drafts a plan, with a literal Constitution Check | Refuses unless the spec's Status is `Approved` |
 | `@generate-tasks.md for <feature-slug>` | Decomposes the plan's Sequencing into `<slug>.T0#` tasks + one prompt file each. If a task list already exists, appends only the plan's new steps, continuing the numbering | Refuses if the plan's Constitution Check has an open gap. Never overwrites, renumbers or resets existing tasks or prompt files |
 | `@generate-tests.md for <feature-slug>.T0<n>` | Writes failing (Red) tests for one task, before implementation | Never writes implementation code |
-| `@generate-test-cases.md for <feature-slug>` | Expands QA scenarios into `test_cases/` (separate from generate-tests) | Never writes executable test code |
+| `@generate-test-cases.md for <feature-slug>` | Expands QA scenarios into `test_cases/` (separate from generate-tests). If the file already exists, adds rows only for new and amended ACs, continuing the `QT` numbering | Never writes executable test code. Never overwrites, renumbers or deletes existing rows or Open QA Questions |
 | `@code-review.md for <feature-slug>.T0<n>` | Runs the Gate 2 + Security checklist, appends evidence | Never marks a task Merged |
 | `@gate1-review.md for <feature-slug>` | Records an already-completed Gate 1 reviewer's verdict + findings into the spec, `gate-reviews/`, and `status.md` | Never performs the review or picks the verdict itself; refuses if reviewer name = author |
 
